@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store gg - POS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=12">
+    <link rel="stylesheet" href="pos.css?v=12">
+    
+    <!-- PWA Setup -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1e1e1e">
+    <link rel="apple-touch-icon" href="./logo.png.png">
+</head>
+<body class="light-theme">
+    
+    <!-- Main POS Interface -->
+    <div class="pos-layout no-print">
+        <!-- Sidebar -->
+        <aside class="pos-sidebar">
+            <div class="sidebar-logo" id="btn-menu-toggle" style="cursor: pointer;" title="สลับเมนูระบบ">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </div>
+            
+            <!-- Sidebar nav: Table icon always visible, categories visible only after table is opened -->
+            <nav id="nav-categories" class="sidebar-nav">
+                <!-- Tables Button (Main View) -->
+                <div class="nav-item active" id="btn-show-tables">
+                    <div class="nav-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                    </div>
+                    <span>Zones</span>
+                </div>
+                <!-- Category items: HIDDEN until a table is opened -->
+                <div id="nav-category-items" style="display: none; flex-direction: column; gap: 1.5rem; width: 100%;">
+                    <div class="nav-item" data-category="Food">
+                        <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
+                        <span>Category A</span>
+                    </div>
+                    <div class="nav-item" data-category="Drink">
+                        <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg></div>
+                        <span>Category B</span>
+                    </div>
+                    <div class="nav-item" data-category="Dessert">
+                        <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div>
+                        <span>Category C</span>
+                    </div>
+                    <div class="nav-item" data-category="Snack">
+                        <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+                        <span>Category D</span>
+                    </div>
+                    <div class="nav-item" data-category="Other">
+                        <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></div>
+                        <span>Others</span>
+                    </div>
+                </div>
+            </nav>
+
+            <nav class="sidebar-nav system-nav" id="nav-system" style="display: none;">
+                <div class="nav-item" id="btn-sales-report">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.4rem;">
+                        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"/>
+                        <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
+                        <path d="M12 17V7"/>
+                    </svg>
+                    <span style="font-size:0.85rem;">ยอดขาย</span>
+                </div>
+                <div class="nav-item" id="btn-bill-history">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.4rem;">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span style="font-size:0.85rem;">ประวัติบิล</span>
+                </div>
+                <div class="nav-item" id="btn-settings">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.4rem;">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span style="font-size:0.85rem;">ตั้งค่า</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='index.html'">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.4rem;">
+                        <rect x="3" y="3" width="7" height="9" rx="1"/>
+                        <rect x="14" y="3" width="7" height="5" rx="1"/>
+                        <rect x="14" y="12" width="7" height="9" rx="1"/>
+                        <rect x="3" y="16" width="7" height="5" rx="1"/>
+                    </svg>
+                    <span style="font-size:0.85rem;">หลังบ้าน</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="pos-main">
+            <header class="main-header">
+                <div class="header-left">
+                    <img id="shop-logo-img" src="logo.png" alt="GG Logo" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Shop&background=e2e8f0';" style="height: 50px; border-radius: 12px; object-fit: contain;">
+                    <div class="search-bar">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" placeholder="Search for coffee, food etc">
+                    </div>
+                </div>
+                <div class="header-right" style="display: flex; align-items: center;">
+                    <div style="background: rgba(238, 140, 58, 0.1); border: 1px solid var(--primary); padding: 0.4rem 0.8rem; border-radius: 8px; margin-right: 1rem; display: flex; align-items: center; gap: 0.5rem; cursor: pointer;" onclick="window.location.href='pricing.html'" title="คลิกเพื่อต่ออายุ">
+                        <span style="font-size: 0.8rem; color: var(--text-light);">เวลาใช้งาน:</span>
+                        <strong id="auth-time-left" style="color: var(--primary); font-size: 0.9rem;">...</strong>
+                    </div>
+                    <div class="user-profile" onclick="Auth.logout()" style="cursor: pointer;" title="คลิกเพื่อออกจากระบบ">
+                        <img src="https://ui-avatars.com/api/?name=Shop&background=f3f4f6&color=111" alt="User" class="avatar">
+                        <span class="user-role" style="color: #ef4444;">ออกจากระบบ</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Sub Nav: Menu categories (hidden when in table view) -->
+            <div class="sub-nav" id="sub-nav-menu" style="display:none;">
+                <button class="sub-nav-item active">All</button>
+                <button class="sub-nav-item">เมนูแนะนำ</button>
+                <button class="sub-nav-item">โปรโมชั่น</button>
+            </div>
+
+            <!-- Table View Header (shown when in table view) -->
+            <div id="sub-nav-tables" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+                <h2 style="margin:0; font-size: 1.4rem; font-weight: 700; color: #1f2937;">🪑 ผังโต๊ะ</h2>
+                <div style="display: flex; gap: 1rem;">
+                    <button onclick="POS.startTakeawayOrder()" style="
+                        background: #3b82f6; /* Blue for Takeaway */
+                        color: white;
+                        border: none;
+                        border-radius: 14px;
+                        padding: 0.7rem 1.4rem;
+                        font-size: 1rem;
+                        font-weight: 600;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                        gap: 0.5rem;
+                        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+                    ">
+                        Take Away
+                    </button>
+                    <button id="btn-add-new-table" onclick="document.getElementById('add-table-modal').showModal()" style="
+                        background: var(--primary-orange);
+                        color: white;
+                        border: none;
+                        border-radius: 14px;
+                        padding: 0.7rem 1.4rem;
+                        font-size: 1rem;
+                        font-weight: 600;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                        gap: 0.5rem;
+                        box-shadow: 0 4px 12px rgba(238, 140, 58, 0.35);
+                    ">
+                        <span style="font-size: 1.3rem; font-weight: 300;">+</span> สร้างโต๊ะใหม่
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add Table Modal -->
+            <dialog id="add-table-modal" style="border:none; border-radius: 20px; padding: 2rem; width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.2);">
+                <h3 style="margin: 0 0 1.5rem; font-size: 1.2rem; color: #1f2937;">🪑 สร้างโต๊ะใหม่</h3>
+
+                <label style="display:block; font-size:0.85rem; font-weight:600; color:#64748b; margin-bottom:0.4rem;">ชื่อโต๊ะ</label>
+                <input id="new-table-name-input" type="text" placeholder="เช่น โต๊ะ 1, VIP 1, Counter" style="
+                    width: 100%; box-sizing: border-box;
+                    padding: 0.8rem 1rem;
+                    border: 1.5px solid #e2e8f0;
+                    border-radius: 12px;
+                    font-size: 1rem;
+                    margin-bottom: 1rem;
+                    outline: none;
+                    font-family: inherit;
+                ">
+
+                <label style="display:block; font-size:0.85rem; font-weight:600; color:#64748b; margin-bottom:0.4rem;">จำนวนที่นั่ง (คน)</label>
+                <input id="new-table-seats-input" type="number" min="1" max="30" placeholder="เช่น 2, 4, 6" style="
+                    width: 100%; box-sizing: border-box;
+                    padding: 0.8rem 1rem;
+                    border: 1.5px solid #e2e8f0;
+                    border-radius: 12px;
+                    font-size: 1rem;
+                    margin-bottom: 1.5rem;
+                    outline: none;
+                    font-family: inherit;
+                ">
+
+                <div style="display: flex; gap: 0.8rem; justify-content: flex-end;">
+                    <button onclick="document.getElementById('add-table-modal').close()" style="
+                        background: #f1f5f9; border: none; border-radius: 12px;
+                        padding: 0.7rem 1.2rem; font-size: 0.95rem; cursor: pointer; color: #64748b;
+                        font-family: inherit;
+                    ">ยกเลิก</button>
+                    <button onclick="POS.addTableFromModal()" style="
+                        background: var(--primary-orange); color: white; border: none;
+                        border-radius: 12px; padding: 0.7rem 1.4rem; font-size: 0.95rem;
+                        font-weight: 600; cursor: pointer; font-family: inherit;
+                    ">✓ สร้างโต๊ะ</button>
+                </div>
+            </dialog>
+
+            <!-- Bill History Modal -->
+            <dialog id="bill-history-modal" style="border:none; border-radius: 20px; padding: 0; width: 95vw; max-width: 1100px; height: 85vh; max-height: 800px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); overflow: hidden; margin: auto;">
+                <div style="background: #f8fafc; padding: 1.5rem 2rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; height: 80px; box-sizing: border-box;">
+                    <h3 style="margin: 0; font-size: 1.4rem; color: #1f2937;">ประวัติบิลย้อนหลัง</h3>
+                    <button id="close-bill-history-btn" style="background: none; border: none; font-size: 1.8rem; cursor: pointer; color: #64748b;">&times;</button>
+                </div>
+                <div style="display: grid; grid-template-columns: 350px 1fr; height: calc(100% - 80px);">
+                    <!-- Left: Bill List -->
+                    <div style="border-right: 1px solid #e2e8f0; overflow-y: auto; background: white;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid #e2e8f0; background: #f8fafc; position: sticky; top: 0;">
+                                    <th style="text-align: left; padding: 0.8rem 1rem; color: #64748b; font-size: 0.9rem;">เวลา & โต๊ะ</th>
+                                    <th style="text-align: right; padding: 0.8rem 1rem; color: #64748b; font-size: 0.9rem;">ยอดรวม</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bh-transactions-list">
+                                <!-- Transactions rendered here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Right: Bill Details -->
+                    <div style="background: #f8fafc; display: flex; flex-direction: column; overflow: hidden; height: 100%;">
+                        <div id="bh-transaction-details" style="flex: 1; overflow-y: auto; padding: 2rem;">
+                            <div style="text-align: center; color: #94a3b8; padding-top: 5rem; font-size: 1.1rem;">
+                                กรุณาเลือกบิลทางซ้ายเพื่อดูรายละเอียด
+                            </div>
+                        </div>
+                        <div id="bh-transaction-actions" style="padding: 1.5rem 2rem; border-top: 1px solid #e2e8f0; background: white; display: none; justify-content: space-between; align-items: center;">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #1f2937;" id="bh-detail-total">0.00 ฿</div>
+                            <button id="btn-void-transaction" style="background: #ef4444; color: white; border: none; border-radius: 12px; padding: 1rem 2rem; font-size: 1.1rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);">
+                                ยกเลิกบิลนี้
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </dialog>
+
+            <!-- Void Bill Modal -->
+            <dialog id="void-bill-modal" style="border:none; border-radius: 20px; padding: 2rem; width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); margin: auto;">
+                <h3 style="margin: 0 0 1.5rem; font-size: 1.3rem; color: #1f2937; text-align: center;">ระบุเหตุผลการยกเลิกบิล</h3>
+                <div style="margin-bottom: 1.5rem; text-align: center;">
+                    <select id="void-reason-select" style="width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid #e2e8f0; font-family: inherit; font-size: 1.05rem; color: #1f2937; outline: none; box-sizing: border-box; background: #f8fafc; cursor: pointer; text-align: center;">
+                        <option value="พนักงานคีย์ผิด">พนักงานคีย์ผิด</option>
+                        <option value="คิดเงินผิดโต๊ะ">คิดเงินผิดโต๊ะ</option>
+                        <option value="ลูกค้าขอยกเลิก">ลูกค้าขอยกเลิก</option>
+                        <option value="อื่นๆ">อื่นๆ (ระบุเอง)</option>
+                    </select>
+                </div>
+                <div id="void-reason-other-container" style="display: none; margin-bottom: 1.5rem;">
+                    <input type="text" id="void-reason-other" placeholder="พิมพ์เหตุผลที่นี่..." style="width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid #e2e8f0; font-family: inherit; font-size: 1.05rem; box-sizing: border-box; outline: none; text-align: center;">
+                </div>
+                <div style="display: flex; gap: 0.8rem; justify-content: center;">
+                    <button onclick="document.getElementById('void-bill-modal').close()" style="
+                        background: #f1f5f9; border: none; border-radius: 12px;
+                        padding: 0.8rem 1.5rem; font-size: 1rem; cursor: pointer; color: #64748b;
+                        font-family: inherit; font-weight: 500; flex: 1;
+                    ">ยกเลิก</button>
+                    <button id="btn-confirm-void-bill" style="
+                        background: #ef4444; color: white; border: none;
+                        border-radius: 12px; padding: 0.8rem 1.5rem; font-size: 1rem;
+                        font-weight: 600; cursor: pointer; font-family: inherit; flex: 1;
+                        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+                    ">ยืนยันการลบ</button>
+                </div>
+            </dialog>
+
+            <!-- Delete Table Modal -->
+            <dialog id="delete-table-modal" style="border:none; border-radius: 20px; padding: 2rem; width: 350px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); text-align: center; margin: auto;">
+                <h3 style="margin: 0 0 0.5rem; font-size: 1.3rem; color: #1f2937;">ยืนยันการลบโต๊ะ</h3>
+                <p id="delete-table-name" style="margin: 0 0 1.5rem; color: #64748b; font-size: 1rem;">คุณต้องการลบโต๊ะนี้ใช่หรือไม่?</p>
+                <div style="display: flex; gap: 0.8rem; justify-content: center;">
+                    <button onclick="document.getElementById('delete-table-modal').close()" style="
+                        background: #f1f5f9; border: none; border-radius: 12px;
+                        padding: 0.7rem 1.5rem; font-size: 1rem; cursor: pointer; color: #64748b;
+                        font-family: inherit; font-weight: 500;
+                    ">ยกเลิก</button>
+                    <button id="btn-confirm-delete-table" style="
+                        background: #ef4444; color: white; border: none;
+                        border-radius: 12px; padding: 0.7rem 1.5rem; font-size: 1rem;
+                        font-weight: 600; cursor: pointer; font-family: inherit;
+                        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+                    ">ลบโต๊ะเลย</button>
+                </div>
+            </dialog>
+
+            <div class="pos-menu-wrapper">
+                <div class="pos-menu-grid" id="pos-menu-grid" style="display: none;">
+                    <!-- Menu items generated by JS -->
+                </div>
+                <div id="pos-tables-view" style="display: flex; flex-direction: column; align-items: stretch; gap: 1rem; width: 100%; padding-right: 1rem;">
+                    <!-- Tables generated by JS -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar / Cart - hidden until a table is opened -->
+        <aside class="pos-cart-sidebar" id="pos-cart-sidebar" style="display: none;">
+            <div class="cart-header">
+                <!-- Back to table map button -->
+                <button onclick="POS.backToTables()" style="
+                    background: none; border: none; cursor: pointer;
+                    font-size: 0.85rem; color: #94a3b8; padding: 0;
+                    display: flex; align-items: center; gap: 0.3rem;
+                    margin-bottom: 0.5rem;
+                " title="กลับไปผังโต๊ะ">
+                    ← กลับผังโต๊ะ
+                </button>
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <h3 style="color: var(--primary); margin:0;">
+                        <span id="current-table-name">โต๊ะ</span>
+                    </h3>
+                    <button id="btn-clear-cart" class="btn-clear-all">Clear All</button>
+                </div>
+            </div>
+            
+            <div class="pos-cart-list" id="pos-cart-list">
+                <!-- Cart items generated by JS -->
+            </div>
+
+            <div class="pos-cart-summary">
+                <div class="summary-row">
+                    <span class="text-gray">Subtotal</span>
+                    <strong id="pos-subtotal" class="font-medium">0.00 ฿</strong>
+                </div>
+                <div class="summary-row">
+                    <span class="text-gray">Discount</span>
+                    <span class="font-medium">0 ฿</span>
+                </div>
+                <div class="summary-row">
+                    <span class="text-gray">Tax</span>
+                    <span class="font-medium">0.00 ฿</span>
+                </div>
+                
+                <div class="divider"></div>
+
+                <div class="summary-row total-row">
+                    <span class="font-bold text-dark">Total</span>
+                    <strong id="pos-total-price" class="font-bold text-dark text-xl">0.00 ฿</strong>
+                </div>
+                
+                <div style="display: none;"><input type="text" id="promptpay-id"></div>
+                <div style="display: none;"><span id="pos-total-items">0</span></div>
+
+                <div class="cart-actions" style="display: flex; flex-direction: column; gap: 0.6rem;">
+                    <!-- Orders button - shows current order summary -->
+                    <button id="btn-view-orders" onclick="POS.openOrdersModal()" style="
+                        width: 100%; padding: 0.8rem; font-size: 1rem; font-weight: 600;
+                        border: 2px solid var(--primary-orange); border-radius: 14px;
+                        background: transparent; color: var(--primary-orange); cursor: pointer;
+                        transition: all 0.2s;
+                    " onmouseover="this.style.background='#fff7ed'" onmouseout="this.style.background='transparent'">
+                        📋 Orders
+                    </button>
+                    <button id="btn-checkout" class="btn-checkout">
+                        💳 เช็คบิล
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Orders / Send to Kitchen Modal -->
+    <dialog id="orders-modal" style="border:none; border-radius: 20px; padding: 0; width: 440px; max-height: 85vh; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.2);">
+        <!-- Header -->
+        <div style="padding: 1.2rem 1.5rem; display:flex; align-items:center; justify-content:space-between; border-bottom: 1px solid #f1f5f9;">
+            <div>
+                <h3 style="margin:0; font-size:1.05rem; color:#1f2937;">👨‍🍳 รายการออเดอร์ — <span id="orders-modal-table-name">โต๊ะ</span></h3>
+                <p style="margin:0.2rem 0 0; font-size:0.8rem; color:#94a3b8;">สีเหลือง = รอส่งครัว | สีเขียว = ส่งแล้ว</p>
+            </div>
+            <button onclick="document.getElementById('orders-modal').close()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#94a3b8; line-height:1;">&times;</button>
+        </div>
+        <!-- Order List -->
+        <div id="orders-modal-list" style="padding: 0.5rem 1.5rem; overflow-y:auto; max-height: 50vh;">
+        </div>
+        <!-- Footer -->
+        <div style="padding: 1rem 1.5rem; border-top: 2px solid #f1f5f9; background: #f8fafc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+                <span style="font-weight:700; color:#1f2937; font-size:1rem;">ยอดรวม</span>
+                <span id="orders-modal-total-price" style="font-weight:800; font-size:1.3rem; color: var(--primary-orange);">0.00 ฿</span>
+            </div>
+            <button onclick="POS.sendToKitchen()" id="btn-send-kitchen" style="
+                width: 100%; padding: 0.9rem; font-size: 1rem; font-weight: 700;
+                background: linear-gradient(135deg, #f97316, #ea580c);
+                color: white; border: none; border-radius: 14px; cursor: pointer;
+                box-shadow: 0 4px 14px rgba(249,115,22,0.4);
+            ">🍳 ส่งเข้าครัว</button>
+        </div>
+    </dialog>
+
+    <!-- Quick Add Product Modal -->
+    <dialog id="quick-add-modal" class="glass-modal no-print" style="max-width: 400px; color: #1f2937;">
+        <div class="modal-content" style="background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <div class="modal-header">
+                <h2>➕ เพิ่มสินค้าด่วน</h2>
+                <button id="close-quick-add-btn" onclick="document.getElementById('quick-add-modal').close()" class="btn-close" style="color: #64748b;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc" style="color: #64748b;">เพิ่มสินค้าทั่วไปที่ไม่มีสูตร เช่น น้ำเปล่า ขนม</p>
+                <div class="ing-input-group" style="margin-bottom: 1rem;">
+                    <label style="color: #1f2937;">ชื่อสินค้า</label>
+                    <input type="text" id="qa-name" placeholder="เช่น น้ำดื่มขวดเล็ก" style="width: 100%; padding: 0.8rem; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; color: #1f2937; font-family: 'Kanit';">
+                </div>
+                <div class="ing-input-group" style="margin-bottom: 1rem;">
+                    <label style="color: #1f2937;">หมวดหมู่</label>
+                    <select id="qa-category" style="width: 100%; padding: 0.8rem; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; color: #1f2937; font-family: 'Kanit';">
+                        <option value="Food">Food</option>
+                        <option value="Drink">Drink</option>
+                        <option value="Dessert">Dessert</option>
+                        <option value="Snack">Snack</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="ing-input-group" style="margin-bottom: 1rem;">
+                    <label style="color: #1f2937;">ราคาขาย (บาท)</label>
+                    <input type="number" id="qa-price" placeholder="10" min="0" style="width: 100%; padding: 0.8rem; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; color: #1f2937; font-family: 'Kanit';">
+                </div>
+                <div class="ing-input-group" style="margin-bottom: 1.5rem;">
+                    <label style="color: #1f2937;">รูปภาพสินค้า (อัปโหลดจากเครื่อง)</label>
+                    <input type="file" id="qa-image" accept="image/*" style="width: 100%; padding: 0.8rem; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; color: #1f2937; font-family: 'Kanit';">
+                </div>
+                <button id="btn-save-quick-add" onclick="POS.addQuickProduct()" class="btn-checkout" style="width: 100%; padding: 0.8rem; font-size: 1.1rem;">บันทึกและวางขาย</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Payment Method Modal -->
+    <dialog id="payment-modal" class="no-print" style="border:none; border-radius: 24px; padding: 0; width: 460px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.2);">
+        <!-- Header -->
+        <div style="padding: 1.5rem 2rem; background: linear-gradient(135deg, #1e293b, #334155); color:white; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+                <h2 style="margin:0; font-size:1.2rem;">💳 ชำระเงิน — <span id="payment-table-name">โต๊ะ</span></h2>
+                <p style="margin:0.3rem 0 0; font-size:0.9rem; opacity:0.7;">เลือกวิธีการชำระเงิน</p>
+            </div>
+            <button id="close-payment-btn" onclick="document.getElementById('payment-modal').close()" style="background:rgba(255,255,255,0.15); border:none; border-radius:50%; width:36px; height:36px; font-size:1.2rem; cursor:pointer; color:white; display:flex; align-items:center; justify-content:center;">&times;</button>
+        </div>
+
+        <!-- Total Amount -->
+        <div style="text-align:center; padding: 1.2rem 2rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+            <div style="font-size:0.9rem; color:#64748b; margin-bottom:0.3rem;">ยอดที่ต้องชำระ</div>
+            <div><span id="payment-amount" style="font-size:2.8rem; font-weight:800; color:#ee8c3a;">0.00</span><span style="font-size:1.4rem; color:#ee8c3a; font-weight:600;"> ฿</span></div>
+        </div>
+
+        <!-- Simplified Single View Payment -->
+        <div id="payment-main-view" style="padding: 1.5rem 2rem;">
+            <!-- Cash Input Section (Primary) -->
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                <label style="font-size:0.9rem; font-weight:600; color:#64748b; display:block; margin-bottom:0.6rem;">💵 รับเงินสด (Cash)</label>
+                <input id="cash-received" type="number" placeholder="0.00" oninput="POS.calcChange()" style="
+                    width:100%; box-sizing:border-box; padding:1rem;
+                    border: 2px solid var(--primary-orange); border-radius:12px; font-size:1.8rem;
+                    font-weight:700; text-align:right; color:#1e293b; font-family:inherit;
+                    margin-bottom:0.8rem; outline:none; background: white;
+                ">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:600; color:#64748b;">เงินทอน</span>
+                    <span id="cash-change" style="font-size:1.8rem; font-weight:800; color:#16a34a;">0.00 ฿</span>
+                </div>
+                <button onclick="POS.confirmPayment('cash')" style="
+                    width:100%; padding:1rem; margin-top:1rem; font-size:1.1rem; font-weight:700;
+                    background: var(--primary-orange); color:white; border:none; border-radius:14px; cursor:pointer;
+                    box-shadow: 0 4px 12px rgba(238,140,58,0.3);
+                ">✓ ปิดโต๊ะ (รับเงินสด)</button>
+            </div>
+
+            <!-- Fast Pay Buttons for other methods -->
+            <p style="margin: 0 0 0.8rem; font-size:0.85rem; color:#64748b; font-weight:600; text-align:center;">หรือจ่ายผ่านช่องทางอื่น (ปิดโต๊ะทันที)</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.6rem;">
+                <button onclick="POS.confirmPayment('qr')" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:0.8rem; cursor:pointer; transition: transform 0.1s;" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">
+                    <div style="font-size:1.4rem;">📱</div>
+                    <div style="font-weight:700; color:#1d4ed8; font-size:0.85rem;">PromptPay</div>
+                </button>
+                <button onclick="POS.confirmPayment('credit')" style="background:#fdf4ff; border:1px solid #f5d0fe; border-radius:12px; padding:0.8rem; cursor:pointer; transition: transform 0.1s;" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">
+                    <div style="font-size:1.4rem;">💳</div>
+                    <div style="font-weight:700; color:#7e22ce; font-size:0.85rem;">Credit</div>
+                </button>
+                <button onclick="POS.confirmPayment('debit')" style="background:#fff7ed; border:1px solid #ffedd5; border-radius:12px; padding:0.8rem; cursor:pointer; transition: transform 0.1s;" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">
+                    <div style="font-size:1.4rem;">🏦</div>
+                    <div style="font-weight:700; color:#c2410c; font-size:0.85rem;">Debit</div>
+                </button>
+            </div>
+            
+            <!-- Hidden QR Container (only if needed for internal logic) -->
+            <div id="qrcode-container" style="display:none;"></div>
+        </div>
+
+        <!-- End Payment View -->
+    </dialog>
+
+    <!-- Sales Report & EOD Modal -->
+    <dialog id="sales-report-modal" class="glass-modal no-print" style="max-width: 600px;">
+        <div class="modal-content" style="background: white; border-radius: 16px; color: #1f2937; padding: 2rem;">
+            <div class="modal-header">
+                <h2>📊 สรุปยอดขาย & ปิดกะ (End of Day)</h2>
+                <button id="close-sales-report-btn" class="btn-close" style="color: #64748b;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Current Shift Dashboard -->
+                <div style="text-align: center; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h3 style="margin: 0 0 0.5rem 0; color: #166534;">ยอดขายกะปัจจุบัน (Real-time)</h3>
+                    <div style="display: flex; justify-content: center; gap: 2rem; align-items: baseline;">
+                        <div>
+                            <span style="font-size: 0.9rem; color: #64748b;">จำนวนบิล</span>
+                            <div style="font-size: 1.5rem; font-weight: bold;"><span id="sr-total-bills">0</span></div>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.9rem; color: #64748b;">ยอดรวม (บาท)</span>
+                            <div style="font-size: 2.5rem; font-weight: bold; color: #16a34a;"><span id="sr-total-sales">0.00</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="max-height: 200px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                    <h4 style="margin-top: 0; color: #334155;">รายการบิลปัจจุบัน</h4>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                        <tbody id="sr-transactions-list">
+                            <!-- Transactions added by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <button id="btn-close-shift" class="btn-checkout" style="width: 100%; padding: 1rem; font-size: 1.2rem; background: #2c2421; color: white;">
+                    🌙 สรุปยอด & ปิดกะวันนี้
+                </button>
+
+                <!-- History Section -->
+                <div style="margin-top: 2rem; border-top: 1px dashed #e2e8f0; padding-top: 1.5rem;">
+                    <h3 style="color: #334155;">ประวัติการปิดกะย้อนหลัง</h3>
+                    <div style="max-height: 200px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid #e2e8f0; text-align: left; color: #64748b;">
+                                    <th style="padding-bottom: 0.5rem;">วันที่ปิดกะ</th>
+                                    <th style="padding-bottom: 0.5rem; text-align: right;">จำนวนบิล</th>
+                                    <th style="padding-bottom: 0.5rem; text-align: right;">ยอดขายรวม</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sr-history-list">
+                                <!-- History added by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Receipt Print Template -->
+    <div id="receipt-print-area" class="receipt-print-area">
+        <div class="receipt-header">
+            <h2 id="receipt-shop-name">Beverage Shop</h2>
+            <p>ใบเสร็จรับเงิน / Receipt</p>
+            <p id="receipt-date"></p>
+        </div>
+        <div class="receipt-items">
+            <table style="width: 100%; text-align: left; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 1px dashed #000;">
+                        <th style="padding-bottom: 5px;">รายการ</th>
+                        <th style="padding-bottom: 5px; text-align: right;">จำนวน</th>
+                        <th style="padding-bottom: 5px; text-align: right;">ราคา</th>
+                    </tr>
+                </thead>
+                <tbody id="receipt-items-body">
+                    <!-- Items added by JS -->
+                </tbody>
+            </table>
+        </div>
+        <div class="receipt-summary" style="border-top: 1px dashed #000; margin-top: 10px; padding-top: 10px;">
+            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.1em;">
+                <span>ยอดรวมสุทธิ (Total)</span>
+                <span id="receipt-total">0.00</span>
+            </div>
+        </div>
+        <div class="receipt-footer">
+            <p>ขอบคุณที่ใช้บริการ / Thank you</p>
+        </div>
+    </div>
+
+    <!-- EOD Print Template -->
+    <div id="eod-print-area" class="receipt-print-area">
+        <div class="receipt-header">
+            <h2 id="eod-shop-name">Beverage Shop</h2>
+            <p>สรุปยอดขายประจำวัน / EOD Report</p>
+            <p id="eod-date"></p>
+        </div>
+        <div class="receipt-items" style="margin-top: 15px;">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #000; padding-bottom: 5px; margin-bottom: 5px;">
+                <span>จำนวนบิล (Total Bills):</span>
+                <strong id="eod-total-bills">0</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #000; padding-bottom: 5px; margin-bottom: 5px; font-size: 1.2em;">
+                <span>ยอดขายรวม (Total Sales):</span>
+                <strong id="eod-total-sales">0.00</strong>
+            </div>
+        </div>
+        <div class="receipt-footer">
+            <p>-- ปิดกะสมบูรณ์ --</p>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <dialog id="settings-modal" class="glass-modal no-print" style="max-width: 400px;">
+        <div class="modal-content" style="background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.1); color: #1f2937;">
+            <div class="modal-header">
+                <h2>⚙️ ตั้งค่าร้าน</h2>
+                <button id="close-settings-btn" class="btn-close" style="color: #64748b;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="ing-input-group" style="margin-bottom: 1.5rem;">
+                    <label style="color: #1f2937; font-weight: 500;">ตั้งชื่อหมวดหมู่สินค้า (เมนูด้านซ้าย)</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem;">
+                        <input type="text" id="settings-cat-food" placeholder="Category A" style="padding: 0.5rem; border-radius: 6px; border: 1px solid #e2e8f0; font-family: 'Kanit';">
+                        <input type="text" id="settings-cat-drink" placeholder="Category B" style="padding: 0.5rem; border-radius: 6px; border: 1px solid #e2e8f0; font-family: 'Kanit';">
+                        <input type="text" id="settings-cat-dessert" placeholder="Category C" style="padding: 0.5rem; border-radius: 6px; border: 1px solid #e2e8f0; font-family: 'Kanit';">
+                        <input type="text" id="settings-cat-snack" placeholder="Category D" style="padding: 0.5rem; border-radius: 6px; border: 1px solid #e2e8f0; font-family: 'Kanit';">
+                        <input type="text" id="settings-cat-other" placeholder="Others" style="padding: 0.5rem; border-radius: 6px; border: 1px solid #e2e8f0; font-family: 'Kanit'; grid-column: span 2;">
+                    </div>
+                </div>
+                <div class="ing-input-group" style="margin-bottom: 1.5rem;">
+                    <label style="color: #1f2937; font-weight: 500;">โลโก้ร้าน (อัปโหลดจากเครื่อง)</label>
+                    <input type="file" id="settings-logo-url" accept="image/*" style="width: 100%; padding: 0.8rem; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; color: #1f2937; font-family: 'Kanit'; margin-top: 0.5rem;">
+                    <small style="color: #64748b; display: block; margin-top: 0.3rem;">อัปโหลดรูปภาพเพื่อแสดงที่มุมซ้ายบน</small>
+                </div>
+                <div class="ing-input-group" style="margin-bottom: 1.5rem;">
+                    <label style="color: #1f2937; font-weight: 500;">💳 ผูกบัญชีรับเงิน (PromptPay ID)</label>
+                    <input type="text" id="settings-promptpay" placeholder="เบอร์โทรศัพท์ / รหัสบัตรประชาชน" style="width: 100%; padding: 0.8rem; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; color: #1f2937; font-family: 'Kanit'; margin-top: 0.5rem;">
+                    <small style="color: #64748b; display: block; margin-top: 0.3rem;">ใช้สำหรับสร้าง QR Code ชำระเงินอัตโนมัติ</small>
+                </div>
+                <button id="btn-save-settings" class="btn-checkout" style="width: 100%; padding: 0.8rem; font-size: 1.1rem; background: #1f2937;">บันทึกการตั้งค่า</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Load Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="js/storage.js?v=12"></script>
+    <script src="js/pos.js?v=12"></script>
+    <script src="js/auth.js?v=12"></script>
+    <script>
+        // Update Time Remaining UI
+        document.addEventListener('DOMContentLoaded', () => {
+            const timeLeftSpan = document.getElementById('auth-time-left');
+            if (timeLeftSpan && typeof Auth !== 'undefined') {
+                const remaining = Auth.getRemainingTime();
+                if (remaining) {
+                    timeLeftSpan.innerText = remaining;
+                }
+            }
+        });
+
+        // PWA Service Worker disabled to prevent stale cache issues during development
+    </script>
+</body>
+</html>

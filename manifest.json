@@ -1,0 +1,17 @@
+{
+  "name": "Store gg",
+  "short_name": "Store gg",
+  "description": "Store gg POS System",
+  "start_url": "./pos.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#1e1e1e",
+  "icons": [
+    {
+      "src": "./logo.png.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

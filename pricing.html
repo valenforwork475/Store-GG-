@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store gg - เลือกแพ็กเกจ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- PWA Setup -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1e1e1e">
+    
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --text-color: #f8fafc;
+            --text-light: #94a3b8;
+            --primary: #ee8c3a;
+            --primary-hover: #d97706;
+            --border-color: #334155;
+            --success: #10b981;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-top: 4rem;
+            margin-bottom: 3rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin: 0 0 0.5rem 0;
+            color: var(--primary);
+        }
+
+        header p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .alert-expired {
+            display: none;
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .pricing-grid {
+            display: flex;
+            gap: 2rem;
+            max-width: 900px;
+            width: 90%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .pricing-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+            position: relative;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--text-light);
+        }
+
+        .pricing-card.popular {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(238, 140, 58, 0.1);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--primary);
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .plan-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0 0 1rem 0;
+        }
+
+        .plan-price {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: baseline;
+        }
+
+        .plan-price span {
+            font-size: 1rem;
+            color: var(--text-light);
+            font-weight: 400;
+            margin-left: 0.5rem;
+        }
+
+        .plan-features {
+            list-style: none;
+            padding: 0;
+            margin: 2rem 0;
+        }
+
+        .plan-features li {
+            margin-bottom: 1rem;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .plan-features li::before {
+            content: '✓';
+            color: var(--success);
+            margin-right: 0.8rem;
+            font-weight: bold;
+        }
+
+        .btn-select-plan {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Kanit', sans-serif;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: var(--text-color);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            color: #1f2937;
+            padding: 2.5rem;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem; right: 1.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #94a3b8;
+        }
+
+        .qr-placeholder {
+            width: 250px;
+            height: 250px;
+            background-color: #f1f5f9;
+            margin: 1.5rem auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #qrcode-img {
+            width: 200px;
+            height: 200px;
+        }
+
+        .btn-confirm-pay {
+            width: 100%;
+            padding: 1.2rem;
+            background-color: #1f2937;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Kanit', sans-serif;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        .btn-confirm-pay:hover {
+            background-color: #374151;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>เลือกแพ็กเกจการใช้งาน</h1>
+        <p>เพื่อปลดล็อกฟีเจอร์ POS และระบบจัดการต้นทุนทั้งหมด</p>
+        <div id="expired-alert" class="alert-expired">
+            ⚠️ <b>บัญชีของคุณหมดอายุแล้ว!</b> กรุณาต่ออายุเพื่อใช้งานต่อ ข้อมูลทั้งหมดของคุณยังถูกเก็บรักษาไว้
+        </div>
+    </header>
+
+    <div class="pricing-grid">
+        <!-- Monthly Plan -->
+        <div class="pricing-card">
+            <h3 class="plan-name">รายเดือน</h3>
+            <p class="plan-price">890 <span>บาท / เดือน</span></p>
+            <ul class="plan-features">
+                <li>ใช้งานระบบ POS ได้เต็มรูปแบบ</li>
+                <li>ระบบคำนวณต้นทุน-กำไร</li>
+                <li>พิมพ์ใบเสร็จและสรุปยอดขาย</li>
+                <li>อัปเดตฟีเจอร์ใหม่ฟรีตลอดอายุการใช้งาน</li>
+            </ul>
+            <button class="btn-select-plan btn-outline" onclick="openPayment(890, 30)">เลือกรายเดือน</button>
+        </div>
+
+        <!-- Yearly Plan -->
+        <div class="pricing-card popular">
+            <div class="popular-badge">คุ้มค่าที่สุด ประหยัด 1,780฿</div>
+            <h3 class="plan-name">รายปี</h3>
+            <p class="plan-price">8,900 <span>บาท / ปี</span></p>
+            <ul class="plan-features">
+                <li><b>ใช้งานฟรี 2 เดือน</b> (จ่าย 10 ได้ 12)</li>
+                <li>ใช้งานระบบ POS ได้เต็มรูปแบบ</li>
+                <li>ระบบคำนวณต้นทุน-กำไร</li>
+                <li>พิมพ์ใบเสร็จและสรุปยอดขาย</li>
+                <li>Priority Support ช่วยเหลือด่วน</li>
+            </ul>
+            <button class="btn-select-plan btn-primary" onclick="openPayment(8900, 365)">เลือกรายปี</button>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closePayment()">&times;</span>
+            <h2 style="margin-top:0;">ชำระเงินผ่าน PromptPay</h2>
+            <p style="color: #64748b; margin-bottom:0;">สแกนเพื่อต่ออายุการใช้งาน <span id="modal-days" style="font-weight:bold;"></span> วัน</p>
+            <div style="font-size: 2.5rem; font-weight: bold; color: var(--primary); margin: 0.5rem 0;">
+                <span id="modal-price">0</span> ฿
+            </div>
+            
+            <div class="qr-placeholder" id="qr-container">
+                <!-- Using a promptpay mock icon -->
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" id="qrcode-img" alt="QR Code" style="opacity: 0.7;">
+            </div>
+            
+            <p style="font-size: 0.9rem; color: #94a3b8;">*เมื่อชำระเงินเรียบร้อยแล้ว ระบบจะอัปเดตสถานะอัตโนมัติ (Mockup: กดปุ่มด้านล่างเพื่อจำลองการจ่ายสำเร็จ)</p>
+            
+            <button class="btn-confirm-pay" onclick="confirmPayment()">ยืนยันการโอนเงิน (Demo)</button>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        // Check if user came here because they expired
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('expired') === 'true') {
+            document.getElementById('expired-alert').style.display = 'block';
+        }
+
+        let selectedDays = 0;
+
+        function openPayment(price, days) {
+            selectedDays = days;
+            document.getElementById('modal-price').innerText = price.toLocaleString();
+            document.getElementById('modal-days').innerText = days;
+            document.getElementById('payment-modal').style.display = 'flex';
+        }
+
+        function closePayment() {
+            document.getElementById('payment-modal').style.display = 'none';
+        }
+
+        function confirmPayment() {
+            Auth.subscribe(selectedDays);
+        }
+    </script>
+</body>
+</html>

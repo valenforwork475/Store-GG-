@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store gg - Backend</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- PWA Setup -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1e1e1e">
+    <link rel="apple-touch-icon" href="./logo.png.png">
+</head>
+<body>
+    <div class="background-animation no-print">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+    
+    <div class="container">
+        <!-- Top Action Bar -->
+        <div class="top-action-bar glass-card no-print">
+            <div class="recipe-manage-group">
+                <select id="recipe-select" class="recipe-select">
+                    <option value="">-- เลือกสูตรที่บันทึกไว้ --</option>
+                </select>
+                <input type="text" id="recipe-name" placeholder="ชื่อสูตร (เช่น ลาเต้เย็น)" class="recipe-name-input">
+                <input type="file" id="recipe-image" accept="image/*" class="recipe-name-input" title="รูปภาพเมนู" style="width: 120px; font-size: 0.8rem; padding: 0.4rem;">
+                <button id="btn-save-recipe" class="btn-success">บันทึกสูตร</button>
+                <button id="btn-delete-recipe" class="btn-danger hidden">ลบสูตร</button>
+            </div>
+            <div class="global-actions">
+                <div style="background: rgba(238, 140, 58, 0.1); border: 1px solid var(--primary-color); padding: 0.4rem 0.8rem; border-radius: 8px; margin-right: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; vertical-align: middle;" onclick="window.location.href='pricing.html'" title="คลิกเพื่อต่ออายุ">
+                    <span style="font-size: 0.8rem; color: var(--text-light);">เวลาใช้งาน:</span>
+                    <strong id="auth-time-left" style="color: var(--primary-color); font-size: 0.9rem;">...</strong>
+                </div>
+                <button id="btn-pos" class="btn-primary" style="background-color: var(--primary-color); animation: pulse 2s infinite;" onclick="window.location.href='pos.html'">🛒 ระบบ POS</button>
+                <button id="btn-startup-cost" class="btn-secondary">💰 เงินลงทุนเปิดร้าน</button>
+                <button id="btn-compare-bulk" class="btn-secondary">⚖️ เทียบราคาขายส่ง</button>
+                <button id="btn-dashboard" class="btn-secondary">📊 สรุปสูตรทั้งหมด</button>
+                <button id="btn-manage-db" class="btn-secondary">📦 คลังวัตถุดิบ</button>
+                <button id="btn-print" class="btn-secondary">🖨️ พิมพ์สูตร</button>
+                <button class="btn-danger" onclick="Auth.logout()" style="margin-left: 0.5rem;">🚪 ออกจากระบบ</button>
+            </div>
+        </div>
+
+        <header>
+            <h1>Cost & Profit Calculator</h1>
+            <p id="recipe-title-display">ระบบคำนวณราคาขายและกำไรสำหรับร้านค้าและร้านอาหาร</p>
+        </header>
+
+        <main>
+            <!-- Ingredients Section -->
+            <section class="glass-card ingredients-section">
+                <div class="ingredients-header">
+                    <h2>คำนวณต้นทุนวัตถุดิบ (Ingredients)</h2>
+                    <button id="add-ingredient-btn" class="btn-primary">+ เพิ่มวัตถุดิบ</button>
+                </div>
+                
+                <div id="ingredients-list" class="ingredients-list">
+                    <!-- Ingredient rows added here dynamically -->
+                </div>
+
+                <div class="total-ingredients-cost">
+                    <span>รวมต้นทุนวัตถุดิบ:</span>
+                    <strong id="total-ingredients-cost-val">0.00 บาท</strong>
+                </div>
+            </section>
+
+            <!-- Packaging Costs Section -->
+            <section class="glass-card hidden-costs-section">
+                <div class="ingredients-header">
+                    <h2>ต้นทุนแพ็คเกจจิ้ง (Packaging)</h2>
+                    <button id="add-hidden-cost-btn" class="btn-primary">+ เพิ่มแพ็คเกจจิ้ง</button>
+                </div>
+                
+                <div id="hidden-costs-list" class="hidden-costs-list">
+                    <!-- Hidden cost rows added here dynamically -->
+                </div>
+
+                <div class="total-hidden-cost">
+                    <span>รวมแพ็คเกจจิ้ง:</span>
+                    <strong id="total-hidden-cost-val">0.00 บาท</strong>
+                </div>
+            </section>
+
+            <!-- Overhead Costs Section -->
+            <section class="glass-card overhead-costs-section">
+                <div class="ingredients-header">
+                    <h2>ต้นทุนแฝงอื่นๆ (Overhead / Flat Costs)</h2>
+                    <button id="add-overhead-btn" class="btn-primary">+ เพิ่มต้นทุนแฝง</button>
+                </div>
+                
+                <div id="overhead-costs-list" class="overhead-costs-list">
+                    <!-- Overhead rows added here dynamically -->
+                </div>
+
+                <div class="total-hidden-cost">
+                    <span>รวมต้นทุนแฝง:</span>
+                    <strong id="total-overhead-cost-val">0.00 บาท</strong>
+                </div>
+            </section>
+
+            <!-- Yield / Batch Scaling -->
+            <section class="glass-card yield-section">
+                <div class="yield-input-group">
+                    <label for="recipe-yield">สูตรนี้ทำได้กี่เสิร์ฟ/กี่แก้ว (Yield):</label>
+                    <input type="number" id="recipe-yield" value="1" min="1" step="1">
+                </div>
+            </section>
+
+            <!-- Total Base Cost -->
+            <section class="glass-card total-cost-section">
+                <h2>ต้นทุนรวมต่อแก้ว (Total Base Cost)</h2>
+                <div class="total-cost-display">
+                    <strong id="final-base-cost" class="highlight-value">0.00</strong>
+                    <span>บาท</span>
+                </div>
+            </section>
+
+            <!-- Profit & Pricing Section -->
+            <section class="glass-card results-section">
+                <div class="profit-header">
+                    <h2>การตั้งราคาขาย (Pricing)</h2>
+                    <div class="profit-mode-toggle no-print">
+                        <label>
+                            <input type="radio" name="profit-mode" value="amount" checked> 
+                            บวกกำไรเป็นบาท (THB)
+                        </label>
+                        <label>
+                            <input type="radio" name="profit-mode" value="margin"> 
+                            ตั้งราคาตาม % กำไร (Margin)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Presets grid (updates based on mode) -->
+                <div class="grid-results" id="preset-results-grid">
+                    <!-- Cards will be generated by JS -->
+                </div>
+
+                <div class="custom-profit-section">
+                    <h3>กำหนดกำไรเอง</h3>
+                    <div class="input-group custom-group">
+                        <input type="number" id="custom-profit" placeholder="กำไรที่ต้องการ" min="0">
+                        <span id="custom-profit-unit" class="unit-label">บาท</span>
+                        <div class="custom-result">
+                            <span>ราคาขายที่แนะนำ:</span>
+                            <strong id="price-custom">0 บาท</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="final-price-section" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border-color);">
+                    <h3>ตั้งราคาขายสุทธิ (ใช้ในระบบ POS)</h3>
+                    <div class="input-group custom-group" style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success-color);">
+                        <input type="number" id="final-selling-price" placeholder="ระบุราคาขายหน้าร้าน" min="0">
+                        <span class="unit-label">บาท</span>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-light); margin-top: 0.5rem;">ราคานี้จะถูกนำไปใช้เป็นราคาขายในระบบ POS เมื่อคุณบันทึกสูตร</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Ingredient DB Modal -->
+    <dialog id="ingredient-db-modal" class="glass-modal no-print">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📦 คลังวัตถุดิบ (Ingredient Database)</h2>
+                <button id="close-db-btn" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">บันทึกราคาและปริมาณของวัตถุดิบที่ใช้ประจำ เพื่อความรวดเร็วในการคำนวณสูตร</p>
+                
+                <!-- Add New DB Ingredient Form -->
+                <div class="db-add-form glass-card">
+                    <input type="text" id="db-ing-name" placeholder="ชื่อวัตถุดิบ">
+                    <input type="number" id="db-ing-price" placeholder="ราคา/ถุง (บาท)">
+                    <input type="number" id="db-ing-weight" placeholder="ปริมาณรวม/ถุง (g/ml)">
+                    <input type="number" id="db-ing-stock" placeholder="สต็อกเริ่มต้น (g/ml)" min="0">
+                    <button id="db-btn-save" class="btn-primary">บันทึก</button>
+                </div>
+
+                <!-- Saved Ingredients List -->
+                <div class="db-list-container">
+                    <table class="db-table">
+                        <thead>
+                            <tr>
+                                <th>ชื่อวัตถุดิบ</th>
+                                <th>ราคา (บาท)</th>
+                                <th>ปริมาณ/ถุง</th>
+                                <th>สต็อกคงเหลือ</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="db-table-body">
+                            <!-- Rows added by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Dashboard Modal -->
+    <dialog id="dashboard-modal" class="glass-modal no-print" style="max-width: 900px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📊 ตารางสรุปทุกสูตร (Dashboard)</h2>
+                <button id="close-dashboard-btn" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="db-list-container">
+                    <table class="db-table" id="dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>ชื่อสูตร</th>
+                                <th>ทำได้ (แก้ว)</th>
+                                <th>ต้นทุน/แก้ว</th>
+                                <th>โหมดกำไร</th>
+                                <th>ราคาขายแนะนำ</th>
+                                <th>โหลดสูตร</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-table-body">
+                            <!-- Rows added by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Compare Bulk Modal -->
+    <dialog id="compare-modal" class="glass-modal no-print" style="max-width: 700px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚖️ เปรียบเทียบความคุ้มค่า (ซื้อปลีก vs ซื้อส่ง)</h2>
+                <button id="close-compare-btn" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="compare-grid">
+                    <!-- Option A: Retail -->
+                    <div class="compare-card retail-card">
+                        <h3>🛒 แบบที่ 1: ซื้อปลีก (Retail)</h3>
+                        <div class="ing-input-group">
+                            <label>ราคาที่ซื้อ (บาท)</label>
+                            <input type="number" id="cmp-retail-price" placeholder="เช่น 60" min="0" step="0.5">
+                        </div>
+                        <div class="ing-input-group">
+                            <label>จำนวนชิ้น/ปริมาณที่ได้</label>
+                            <input type="number" id="cmp-retail-qty" placeholder="เช่น 50" min="1" step="1">
+                        </div>
+                        <div class="compare-cost-result">
+                            <span>ต้นทุน:</span>
+                            <strong id="cmp-retail-cost">0.00</strong> <span>/ชิ้น</span>
+                        </div>
+                    </div>
+
+                    <!-- Option B: Wholesale -->
+                    <div class="compare-card wholesale-card">
+                        <h3>📦 แบบที่ 2: ซื้อส่งยกลัง (Wholesale)</h3>
+                        <div class="ing-input-group">
+                            <label>ราคาที่ซื้อยกลัง (บาท)</label>
+                            <input type="number" id="cmp-wholesale-price" placeholder="เช่น 1000" min="0" step="0.5">
+                        </div>
+                        <div class="ing-input-group">
+                            <label>จำนวนชิ้น/ปริมาณรวมทั้งลัง</label>
+                            <input type="number" id="cmp-wholesale-qty" placeholder="เช่น 1000" min="1" step="1">
+                        </div>
+                        <div class="compare-cost-result">
+                            <span>ต้นทุน:</span>
+                            <strong id="cmp-wholesale-cost">0.00</strong> <span>/ชิ้น</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Savings Conclusion -->
+                <div class="savings-card">
+                    <div class="savings-header">
+                        <h3>สรุปความคุ้มค่า</h3>
+                        <div class="savings-amount highlight-value" id="cmp-savings-unit">0.00 บาท/ชิ้น</div>
+                    </div>
+                    
+                    <div class="simulation-group">
+                        <label>ลองจำลองยอดขาย: ถ้าเดือนนี้ขายได้</label>
+                        <div class="sim-input">
+                            <input type="number" id="cmp-sim-sales" value="1000" min="1" step="1">
+                            <span>แก้ว</span>
+                        </div>
+                    </div>
+                    
+                    <div class="simulation-result">
+                        <span>คุณจะประหยัดเงินได้เดือนละ:</span>
+                        <strong id="cmp-sim-savings" style="color: #10b981;">0.00 บาท</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Startup Cost Modal -->
+    <dialog id="startup-modal" class="glass-modal no-print" style="max-width: 900px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💰 ระบบคำนวณเงินลงทุนเริ่มต้น (Startup Costs)</h2>
+                <button id="close-startup-btn" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                
+                <!-- Summary Dashboard -->
+                <div class="startup-dashboard glass-card">
+                    <div class="startup-total">
+                        <span>เงินลงทุนรวมทั้งหมด:</span>
+                        <strong id="startup-total-val" class="highlight-value" style="color: #60a5fa;">0.00 บาท</strong>
+                    </div>
+                    <div id="startup-breakdown" class="startup-breakdown">
+                        <!-- Category breakdown added by JS -->
+                    </div>
+                </div>
+
+                <!-- Add Item Form -->
+                <div class="db-add-form glass-card" style="margin-top: 1rem;">
+                    <input type="text" id="su-name" placeholder="ชื่อรายการ (เช่น เครื่องชงกาแฟ)">
+                    <select id="su-category">
+                        <option value="อุปกรณ์">เครื่องจักร/อุปกรณ์</option>
+                        <option value="ตกแต่ง">ต่อเติม/ตกแต่งร้าน</option>
+                        <option value="ค่าเช่า">ค่าเช่า/มัดจำล่วงหน้า</option>
+                        <option value="วัตถุดิบ">วัตถุดิบงวดแรก</option>
+                        <option value="ใบอนุญาต">ค่าใบอนุญาต/เอกสาร</option>
+                        <option value="อื่นๆ">อื่นๆ</option>
+                    </select>
+                    <input type="number" id="su-qty" placeholder="จำนวน" min="1" step="1" value="1">
+                    <input type="number" id="su-price" placeholder="ราคา/หน่วย (บาท)" min="0" step="0.5">
+                    <button id="btn-add-startup" class="btn-primary">เพิ่มรายการ</button>
+                </div>
+
+                <!-- Items Table -->
+                <div class="db-list-container" style="margin-top: 1rem;">
+                    <table class="db-table" id="startup-table">
+                        <thead>
+                            <tr>
+                                <th>รายการ</th>
+                                <th>หมวดหมู่</th>
+                                <th>จำนวน</th>
+                                <th>ราคา/หน่วย</th>
+                                <th>รวม (บาท)</th>
+                                <th>ลบ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="startup-table-body">
+                            <!-- Rows added by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </dialog>
+
+    <datalist id="saved-ingredients-list">
+        <!-- Options added by JS -->
+    </datalist>
+
+
+    <script src="js/storage.js"></script>
+    <script src="js/calculator.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Update Time Remaining UI
+        document.addEventListener('DOMContentLoaded', () => {
+            const timeLeftSpan = document.getElementById('auth-time-left');
+            if (timeLeftSpan && typeof Auth !== 'undefined') {
+                const remaining = Auth.getRemainingTime();
+                if (remaining) {
+                    timeLeftSpan.innerText = remaining;
+                }
+            }
+        });
+
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker registered successfully.', reg))
+                    .catch(err => console.error('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>
