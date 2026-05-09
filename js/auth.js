@@ -32,7 +32,8 @@ const Auth = {
             }
         } else {
             // Active
-            if (isPublicPage) {
+            const isLoginOrRoot = path.includes('login.html') || path.endsWith('/') && !path.includes('.html');
+            if (isLoginOrRoot) {
                 window.location.href = 'pos.html'; // Redirect logged-in users away from login
             }
         }
